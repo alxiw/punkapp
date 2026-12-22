@@ -37,7 +37,12 @@ internal data class BeerDetailUiModel(
     val method: MethodUiModel,
     val ingredients: IngredientsUiModel,
     val brewersTips: String,
-    val contributedBy: String,
+    val contributedBy: ContributedByUiModel,
+)
+
+internal data class ContributedByUiModel(
+    val name: String,
+    val alias: String? = null,
 )
 
 internal data class VolumeUiModel(
@@ -99,6 +104,20 @@ internal data class HopUiModel(
 
 const val EMPTY_PLACEHOLDER = "∅"
 
+private val CONTRIBUTED_BY_REGEX = Regex("""^(.*?)\s*<([^>]*)>\s*$""")
+
+internal fun String.toContributedByUiModel(): ContributedByUiModel {
+    val trimmed = trim()
+    val match = CONTRIBUTED_BY_REGEX.matchEntire(trimmed)
+    return if (match != null) {
+        val name = match.groupValues[1].trim()
+        val alias = match.groupValues[2].trim().takeIf { it.isNotEmpty() }
+        ContributedByUiModel(name = name, alias = alias)
+    } else {
+        ContributedByUiModel(name = trimmed, alias = null)
+    }
+}
+
 /** The detail screen always shows the placeholder instead of an absent value */
 internal fun String?.orPlaceholder(): String {
     return takeUnless { it.isNullOrBlank() } ?: EMPTY_PLACEHOLDER
@@ -125,7 +144,7 @@ internal fun Beer.toDetailUiModel() = BeerDetailUiModel(
     ingredients = ingredients.toUiModel(),
     foodPairing = foodPairing,
     brewersTips = brewersTips,
-    contributedBy = contributedBy,
+    contributedBy = contributedBy.toContributedByUiModel(),
     isFavorite = isFavorite
 )
 

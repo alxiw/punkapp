@@ -43,9 +43,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
@@ -64,6 +71,7 @@ import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 import io.github.alxiw.punkapp.presentation.detail.model.AmountUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.BeerDetailUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.BeerDetailUiState
+import io.github.alxiw.punkapp.presentation.detail.model.ContributedByUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.DurationUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.EMPTY_PLACEHOLDER
 import io.github.alxiw.punkapp.presentation.detail.model.FermentationTempUiModel
@@ -76,6 +84,7 @@ import io.github.alxiw.punkapp.presentation.detail.model.TempUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.VolumeUiModel
 
 private const val HERO_BOTTLE_GLOW_ALPHA_SCALE = 0.65f
+private const val GITHUB_BASE_URL = "https://github.com/"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -298,19 +307,79 @@ private fun BeerDetailContent(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp)
                 )
             }
-
-            // contributed by
-            DetailSection(stringResource(R.string.header_contributed_by)) {
-                Text(
-                    text = beer.contributedBy,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp)
-                )
-            }
         }
 
-        Spacer(
-            modifier = Modifier.height(paddingValues.calculateBottomPadding())
+        BeerContributedByFooter(
+            contributedBy = beer.contributedBy,
+            bottomPadding = paddingValues.calculateBottomPadding()
+        )
+    }
+}
+
+@Composable
+private fun BeerContributedByFooter(
+    contributedBy: ContributedByUiModel,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    if (contributedBy.name.isBlank() && contributedBy.alias.isNullOrBlank()) {
+        Spacer(modifier = Modifier.height(bottomPadding))
+        return
+    }
+
+    val label = stringResource(R.string.contributed_by)
+    val linkColor = PunkTheme.colors.link
+    val linkStyle = remember(linkColor) {
+        TextLinkStyles(
+            style = SpanStyle(
+                color = linkColor,
+                textDecoration = TextDecoration.Underline,
+                fontWeight = FontWeight.Medium,
+            )
+        )
+    }
+
+    val text = remember(label, contributedBy, linkStyle) {
+        buildAnnotatedString {
+            append(label)
+            if (contributedBy.name.isNotBlank()) {
+                append(' ')
+                append(contributedBy.name)
+            }
+            contributedBy.alias?.takeIf { it.isNotBlank() }?.let { rawAlias ->
+                val handle = rawAlias.removePrefix("@")
+                if (handle.isNotEmpty()) {
+                    append(' ')
+                    withLink(
+                        LinkAnnotation.Url(
+                            url = "$GITHUB_BASE_URL$handle",
+                            styles = linkStyle,
+                        )
+                    ) {
+                        append("@$handle")
+                    }
+                }
+            }
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(PunkTheme.colors.heroBackground)
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp,
+                bottom = 16.dp + bottomPadding
+            ),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Start
         )
     }
 }
@@ -644,7 +713,7 @@ private fun BeerDetailContentPreview() {
         ),
         foodPairing = listOf("Spicy thai curry", "Grilled steak", "Cheesecake"),
         brewersTips = "While the boil is vigorous, ensure you keep a close eye on the temperature.",
-        contributedBy = "Alexander Ivanovsky <alxiw>"
+        contributedBy = ContributedByUiModel(name = "Alexander Ivanovsky", alias = "alxiw")
     )
 
     SharedTransitionLayout {
@@ -660,5 +729,16 @@ private fun BeerDetailContentPreview() {
                 }
             }
         }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun BeerContributedByFooterPreview() {
+    PunkTheme(dynamicColor = false) {
+        BeerContributedByFooter(
+            contributedBy = ContributedByUiModel(name = "Alexander Ivanovsky", alias = "alxiw"),
+            bottomPadding = 24.dp
+        )
     }
 }

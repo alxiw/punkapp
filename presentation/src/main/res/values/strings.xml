@@ -48,5 +48,5 @@
     <string name="hops">HOPS (Add, Attribute)</string>
     <string name="yeast">YEAST</string>
     <string name="header_brewers_tips">BREWER\'S TIPS</string>
-    <string name="header_contributed_by">CONTRIBUTED BY</string>
+    <string name="contributed_by">Contributed by:</string>
 </resources>

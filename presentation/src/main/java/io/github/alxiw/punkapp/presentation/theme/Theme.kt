@@ -84,18 +84,21 @@ private val PunkDarkColorScheme = darkColorScheme(
 @Immutable
 data class PunkExtendedColors(
     val favorite: Color,
+    val link: Color,
     val heroBackground: Color,
     val bottleGlow: Color?,
 )
 
 private val LightExtendedColors = PunkExtendedColors(
     favorite = LightFavorite,
+    link = LightTertiary,
     heroBackground = LightHeroBackground,
     bottleGlow = null,
 )
 
 private val DarkExtendedColors = PunkExtendedColors(
     favorite = DarkFavorite,
+    link = DarkTertiary,
     heroBackground = DarkHeroBackground,
     bottleGlow = DarkBottleGlow,
 )
@@ -129,6 +132,7 @@ fun PunkTheme(
         // Keep the hero backdrop harmonized with the wallpaper palette when dynamic color is active.
         useDynamicColor -> PunkExtendedColors(
             favorite = if (darkTheme) DarkFavorite else LightFavorite,
+            link = if (darkTheme) DarkTertiary else LightTertiary,
             heroBackground = if (darkTheme) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainer,
             bottleGlow = if (darkTheme) colorScheme.onSurface.copy(alpha = 0.65f) else null,
         )
