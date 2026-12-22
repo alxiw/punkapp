@@ -40,6 +40,7 @@ internal val LightErrorContainer = Color(0xFFFFDAD6)
 internal val LightOnErrorContainer = Color(0xFF410002)
 
 internal val LightFavorite = Color(0xFFD95559)
+internal val LightLink = Color(0xFF4F6B78)
 internal val LightHeroBackground = Color(0xFFEDF3F6)
 
 // Dark brand palette
@@ -80,5 +81,6 @@ internal val DarkErrorContainer = Color(0xFF93000A)
 internal val DarkOnErrorContainer = Color(0xFFFFDAD6)
 
 internal val DarkFavorite = Color(0xFFEF8585)
+internal val DarkLink = Color(0xFF8DA8B6)
 internal val DarkHeroBackground = Color(0xFF1E2529)
 internal val DarkBottleGlow = Color(0xA6E8F0F4)

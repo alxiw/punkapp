@@ -49,4 +49,8 @@
     <string name="yeast">YEAST</string>
     <string name="header_brewers_tips">BREWER\'S TIPS</string>
     <string name="contributed_by">Contributed by:</string>
+
+    <!-- About Footer -->
+    <string name="about_app_name">PunkApp</string>
+    <string name="about_powered_by">Powered by</string>
 </resources>

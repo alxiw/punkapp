@@ -91,14 +91,14 @@ data class PunkExtendedColors(
 
 private val LightExtendedColors = PunkExtendedColors(
     favorite = LightFavorite,
-    link = LightTertiary,
+    link = LightLink,
     heroBackground = LightHeroBackground,
     bottleGlow = null,
 )
 
 private val DarkExtendedColors = PunkExtendedColors(
     favorite = DarkFavorite,
-    link = DarkTertiary,
+    link = DarkLink,
     heroBackground = DarkHeroBackground,
     bottleGlow = DarkBottleGlow,
 )
@@ -132,7 +132,7 @@ fun PunkTheme(
         // Keep the hero backdrop harmonized with the wallpaper palette when dynamic color is active.
         useDynamicColor -> PunkExtendedColors(
             favorite = if (darkTheme) DarkFavorite else LightFavorite,
-            link = if (darkTheme) DarkTertiary else LightTertiary,
+            link = if (darkTheme) DarkLink else LightLink,
             heroBackground = if (darkTheme) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainer,
             bottleGlow = if (darkTheme) colorScheme.onSurface.copy(alpha = 0.65f) else null,
         )

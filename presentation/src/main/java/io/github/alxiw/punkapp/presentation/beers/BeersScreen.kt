@@ -1,5 +1,7 @@
 package io.github.alxiw.punkapp.presentation.beers
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -75,9 +77,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -95,13 +100,18 @@ import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.beers.model.BeerItemUiModel
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSize
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSpacing
+import io.github.alxiw.punkapp.presentation.common.PUNKAPI_LABEL
+import io.github.alxiw.punkapp.presentation.common.PUNKAPI_URL
+import io.github.alxiw.punkapp.presentation.common.PUNKAPP_REPO_URL
 import io.github.alxiw.punkapp.presentation.common.applyBottleGlow
 import io.github.alxiw.punkapp.presentation.common.ebcColorOrNull
 import io.github.alxiw.punkapp.presentation.common.ebcMarkerModifier
+import io.github.alxiw.punkapp.presentation.common.rememberPunkLinkStyles
 import io.github.alxiw.punkapp.presentation.common.toCleanString
 import io.github.alxiw.punkapp.presentation.theme.PunkTheme
 import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 import kotlinx.coroutines.flow.first
+import java.time.Year
 
 private val AbvColumnWidth = 50.dp
 private val IbuColumnWidth = 58.dp
@@ -527,7 +537,11 @@ private fun BeersList(
         when (val appendState = beers.loadState.append) {
             is LoadState.Loading -> item { LoadingItem() }
             is LoadState.Error -> item { ErrorItem(appendState.error) { beers.retry() } }
-            else -> Unit
+            is LoadState.NotLoading -> if (appendState.endOfPaginationReached) {
+                item(key = "about_footer", contentType = "about_footer") {
+                    BeersAboutFooter()
+                }
+            }
         }
     }
 }
@@ -772,6 +786,83 @@ internal fun ErrorItem(
 }
 
 @Composable
+internal fun BeersAboutFooter(
+    modifier: Modifier = Modifier,
+    versionName: String = rememberAppVersionName(),
+    year: Int = remember { Year.now().value },
+) {
+    val appName = stringResource(R.string.about_app_name)
+    val poweredBy = stringResource(R.string.about_powered_by)
+    val linkStyles = rememberPunkLinkStyles()
+
+    val titleLine = remember(appName, versionName, year, linkStyles) {
+        buildAnnotatedString {
+            withLink(LinkAnnotation.Url(url = PUNKAPP_REPO_URL, styles = linkStyles)) {
+                append(appName)
+            }
+            if (versionName.isNotBlank()) {
+                append(" v$versionName")
+            }
+            append(" · $year")
+        }
+    }
+    val apiLine = remember(poweredBy, linkStyles) {
+        buildAnnotatedString {
+            append(poweredBy)
+            append(' ')
+            withLink(LinkAnnotation.Url(url = PUNKAPI_URL, styles = linkStyles)) {
+                append(PUNKAPI_LABEL)
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = titleLine,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = apiLine,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun rememberAppVersionName(): String {
+    val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
+    return remember(context, isInspectionMode) {
+        if (isInspectionMode) {
+            "1.0"
+        } else {
+            runCatching {
+                val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    context.packageManager.getPackageInfo(
+                        context.packageName,
+                        PackageManager.PackageInfoFlags.of(0)
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getPackageInfo(context.packageName, 0)
+                }
+                packageInfo.versionName
+            }.getOrNull().orEmpty()
+        }
+    }
+}
+
+@Composable
 internal fun Modifier.sharedElementIfNotPreview(
     sharedTransitionScope: SharedTransitionScope,
     key: Any,
@@ -888,6 +979,19 @@ private fun BeersSearchBarPreview() {
                 onCloseClick = {},
                 focusRequester = remember { FocusRequester() }
             )
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun BeersAboutFooterPreview() {
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                HorizontalDivider()
+                BeersAboutFooter(versionName = "1.0", year = 2026)
+            }
         }
     }
 }

@@ -44,12 +44,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
@@ -61,9 +58,11 @@ import coil.size.Precision
 import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSize
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSpacing
+import io.github.alxiw.punkapp.presentation.common.GITHUB_BASE_URL
 import io.github.alxiw.punkapp.presentation.common.applyBottleGlow
 import io.github.alxiw.punkapp.presentation.common.ebcColorOrNull
 import io.github.alxiw.punkapp.presentation.common.ebcMarkerModifier
+import io.github.alxiw.punkapp.presentation.common.rememberPunkLinkStyles
 import io.github.alxiw.punkapp.presentation.common.toCleanString
 import io.github.alxiw.punkapp.presentation.common.ValueUnit
 import io.github.alxiw.punkapp.presentation.theme.PunkTheme
@@ -84,7 +83,6 @@ import io.github.alxiw.punkapp.presentation.detail.model.TempUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.VolumeUiModel
 
 private const val HERO_BOTTLE_GLOW_ALPHA_SCALE = 0.65f
-private const val GITHUB_BASE_URL = "https://github.com/"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -328,16 +326,7 @@ private fun BeerContributedByFooter(
     }
 
     val label = stringResource(R.string.contributed_by)
-    val linkColor = PunkTheme.colors.link
-    val linkStyle = remember(linkColor) {
-        TextLinkStyles(
-            style = SpanStyle(
-                color = linkColor,
-                textDecoration = TextDecoration.Underline,
-                fontWeight = FontWeight.Medium,
-            )
-        )
-    }
+    val linkStyle = rememberPunkLinkStyles()
 
     val text = remember(label, contributedBy, linkStyle) {
         buildAnnotatedString {
