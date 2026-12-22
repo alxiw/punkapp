@@ -447,6 +447,18 @@ private fun BeerHeroSection(
                     .padding(bottom = 8.dp, start = 4.dp),
                 verticalArrangement = Arrangement.Bottom
             ) {
+                Text(
+                    text = "#${beer.id}",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier
+                        .padding(bottom = 8.dp)
+                        .beerSharedElement(
+                            key = "id-${beer.id}",
+                            scope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope
+                        )
+                )
+
                 Column(
                     modifier = Modifier
                         .padding(bottom = 8.dp)

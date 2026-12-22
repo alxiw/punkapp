@@ -710,6 +710,11 @@ internal fun BeerItem(
             Text(
                 text = "#${beer.id}",
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.sharedElementIfNotPreview(
+                    sharedTransitionScope = sharedTransitionScope,
+                    key = "id-${beer.id}",
+                    animatedVisibilityScope = animatedVisibilityScope
+                )
             )
         }
     }
