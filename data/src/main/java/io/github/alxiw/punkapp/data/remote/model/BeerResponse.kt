@@ -14,7 +14,18 @@ import io.github.alxiw.punkapp.domain.model.Amount
 import io.github.alxiw.punkapp.domain.model.Duration
 import io.github.alxiw.punkapp.domain.model.Temp
 
-private val TWIST_REGEX = Regex(", (?=[A-Z])")
+private val TWIST_REGEX = Regex(""",\s+(?=[\p{Lu}\p{N}])""")
+
+/**
+ * Splits the API twist string into separate tweaks on a comma followed by whitespace
+ * and a new item start (uppercase letter in any alphabet or number in any numeral system).
+ */
+internal fun String?.toTwistList(): List<String> {
+    if (this.isNullOrBlank()) return emptyList()
+    return split(TWIST_REGEX)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+}
 
 internal data class BeerResponse(
     val id: Int,
@@ -126,7 +137,7 @@ private fun VolumeResponse.toDomain() = Volume(
 private fun MethodResponse.toDomain() = Method(
     mash = mashTemp.map { it.toDomain() },
     fermentation = fermentation.toDomain(),
-    twist = twist?.split(TWIST_REGEX)?.map { it.trim() } ?: emptyList()
+    twist = twist.toTwistList()
 )
 
 private fun TempResponse.toDomain() = Temp(
