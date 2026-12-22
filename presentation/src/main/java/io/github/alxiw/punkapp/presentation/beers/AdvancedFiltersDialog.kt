@@ -48,13 +48,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.common.DialogSystemBarIcons
 import io.github.alxiw.punkapp.presentation.common.toCleanString
+import io.github.alxiw.punkapp.presentation.theme.PunkTheme
+import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 import java.time.YearMonth
 import java.util.Locale
 
@@ -479,10 +480,10 @@ private fun parseMonthYear(digits: String, maxYear: Int): YearMonth? {
     return YearMonth.of(year, month)
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun AdvancedFiltersScreenPreview() {
-    MaterialTheme {
+    PunkTheme(dynamicColor = false) {
         AdvancedFiltersScreen(
             filters = AdvancedFilters(
                 abvGt = 8.0,

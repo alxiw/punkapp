@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,13 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
@@ -55,10 +54,13 @@ import coil.size.Precision
 import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSize
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSpacing
+import io.github.alxiw.punkapp.presentation.common.applyBottleGlow
 import io.github.alxiw.punkapp.presentation.common.ebcColorOrNull
 import io.github.alxiw.punkapp.presentation.common.ebcMarkerModifier
 import io.github.alxiw.punkapp.presentation.common.toCleanString
 import io.github.alxiw.punkapp.presentation.common.ValueUnit
+import io.github.alxiw.punkapp.presentation.theme.PunkTheme
+import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 import io.github.alxiw.punkapp.presentation.detail.model.AmountUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.BeerDetailUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.BeerDetailUiState
@@ -72,6 +74,8 @@ import io.github.alxiw.punkapp.presentation.detail.model.MashTempUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.MethodUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.TempUiModel
 import io.github.alxiw.punkapp.presentation.detail.model.VolumeUiModel
+
+private const val HERO_BOTTLE_GLOW_ALPHA_SCALE = 0.65f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -198,7 +202,7 @@ private fun FavoriteAction(
                 painterResource(id = R.drawable.ic_heart_outline)
             },
             contentDescription = stringResource(R.string.like),
-            tint = if (isFavorite) colorResource(R.color.favorite) else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (isFavorite) PunkTheme.colors.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(32.dp)
         )
     }
@@ -336,7 +340,7 @@ private fun BeerHeroSection(
         modifier = Modifier
             .fillMaxWidth()
             .height(360.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
+            .background(PunkTheme.colors.heroBackground)
     ) {
         Row(
             modifier = Modifier
@@ -350,6 +354,11 @@ private fun BeerHeroSection(
                     .placeholder(R.drawable.placeholder_bottle)
                     .crossfade(true)
                     .precision(Precision.EXACT)
+                    .applyBottleGlow(
+                        PunkTheme.colors.bottleGlow?.let {
+                            it.copy(alpha = it.alpha * HERO_BOTTLE_GLOW_ALPHA_SCALE)
+                        }
+                    )
                     .build(),
                 contentDescription = null,
                 modifier = Modifier
@@ -584,18 +593,20 @@ private fun LabelValueRow(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeerDetailErrorPreview() {
-    MaterialTheme {
-        BeerDetailError(
-            message = "Something went wrong",
-            onRetry = {}
-        )
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeerDetailError(
+                message = "Something went wrong",
+                onRetry = {}
+            )
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeerDetailContentPreview() {
     val sampleBeer = BeerDetailUiModel(
@@ -638,13 +649,15 @@ private fun BeerDetailContentPreview() {
 
     SharedTransitionLayout {
         AnimatedVisibility(visible = true) {
-            MaterialTheme {
-                BeerDetailContent(
-                    beer = sampleBeer,
-                    animatedVisibilityScope = this,
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    paddingValues = PaddingValues.Zero
-                )
+            PunkTheme(dynamicColor = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    BeerDetailContent(
+                        beer = sampleBeer,
+                        animatedVisibilityScope = this@AnimatedVisibility,
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        paddingValues = PaddingValues.Zero
+                    )
+                }
             }
         }
     }

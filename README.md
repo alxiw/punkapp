@@ -12,7 +12,7 @@ A mobile catalog of BrewDog beers built around the [PunkAPI](https://github.com/
 - 👀 **Quick preview** — long-press a beer to read its description and food pairing without leaving the list
 - 📖 **Beer details** — the full profile: brewing parameters, recipe breakdown, food pairings, and brewer's tips
 - 💾 **Offline support** — API responses are cached on disk and images are cached by Coil, so loaded content stays available without a connection
-- ✨ **Polished Compose UI** — shared element transitions between the list and details, edge-to-edge layout, and a back press that unwinds filters one layer at a time
+- ✨ **Polished Compose UI** — light and dark themes following the system setting (with Material You dynamic colors on Android 12+), shared element transitions between the list and details, edge-to-edge layout, and a back press that unwinds filters one layer at a time
 
 ## Overview
 
@@ -47,7 +47,7 @@ The project follows **Clean Architecture** across four Gradle modules. Dependenc
 - **`:app`** — `Application` setup, Hilt entry points, `MainActivity` with the Compose navigation host, and the Coil `ImageLoader`.
 - **`:domain`** — core models (`Beer` with its recipe sub-models, `BeersFilter`), the `BeersRepository` interface, and use cases (`GetBeersFlowUseCase`, `GetBeerUseCase`, `GetFavoriteIdsFlowUseCase`, `ToggleFavoriteUseCase`).
 - **`:data`** — `BeersRepositoryImpl`, remote and local data sources, the Retrofit `BeersSearchService`, `BeerPagingSource`, OkHttp interceptors and cache, DataStore, Moshi response models and mappers, and Hilt modules.
-- **`:presentation`** — ViewModels, `@Immutable` UI models, Compose screens and dialogs, and shared formatting helpers.
+- **`:presentation`** — Material 3 theme (light, dark, and dynamic color), ViewModels, `@Immutable` UI models, Compose screens and dialogs, and shared formatting helpers.
 
 ### Data Layer (Repository + Paging 3)
 
@@ -65,7 +65,7 @@ The project follows **Clean Architecture** across four Gradle modules. Dependenc
 - **Reactive filter pipeline** — the query, favorites toggle, and dialog filters are combined into one `BeersFilter`, passed through `distinctUntilChanged`, and mapped with `flatMapLatest` into `GetBeersFlowUseCase`; the resulting stream is `cachedIn(viewModelScope)` so pages survive recomposition.
 - **Configuration changes** — the query and favorites-only flag live in `SavedStateHandle`, while the search text, focus, and dialog visibility are kept in `rememberSaveable`; the dialog's applied filters are held by the ViewModel. The search bar restores focus and keyboard visibility after rotation, and back presses unwind the state in order: search → filters → favorites.
 - **Detail state** — `BeerDetailViewModel` exposes a sealed `BeerDetailUiState` (`Loading`, `Success`, `Error`) with a retry action, and updates the heart optimistically before persisting the toggle.
-- **Compose UI** — Material 3 screens use `SharedTransitionLayout` for the beer image and name, edge-to-edge insets, a long-press preview dialog, and pagination load/error/empty states driven by `LazyPagingItems`.
+- **Compose UI** — Material 3 screens follow the system light/dark theme (with dynamic color on Android 12+ and a soft contour glow behind dark-theme bottle images), and use `SharedTransitionLayout` for the beer image and name, edge-to-edge insets, a long-press preview dialog, and pagination load/error/empty states driven by `LazyPagingItems`.
 - **UI models** — domain models are mapped to `@Immutable` `BeerItemUiModel` and `BeerDetailUiModel`; date formatting, EBC color calculation, and value/unit formatting stay in the presentation layer.
 
 ## Requirements

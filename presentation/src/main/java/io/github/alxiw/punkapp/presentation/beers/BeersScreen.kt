@@ -73,13 +73,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -97,9 +95,12 @@ import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.beers.model.BeerItemUiModel
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSize
 import io.github.alxiw.punkapp.presentation.common.EbcMarkerSpacing
+import io.github.alxiw.punkapp.presentation.common.applyBottleGlow
 import io.github.alxiw.punkapp.presentation.common.ebcColorOrNull
 import io.github.alxiw.punkapp.presentation.common.ebcMarkerModifier
 import io.github.alxiw.punkapp.presentation.common.toCleanString
+import io.github.alxiw.punkapp.presentation.theme.PunkTheme
+import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 import kotlinx.coroutines.flow.first
 
 private val AbvColumnWidth = 50.dp
@@ -562,6 +563,7 @@ internal fun BeerItem(
                 .placeholder(R.drawable.placeholder_bottle)
                 .crossfade(true)
                 .precision(Precision.EXACT)
+                .applyBottleGlow(PunkTheme.colors.bottleGlow)
                 .build(),
             contentDescription = null,
             modifier = Modifier
@@ -698,7 +700,7 @@ internal fun BeerItem(
                 Icon(
                     painter = if (isFavorite) painterResource(id = R.drawable.ic_heart_filled) else painterResource(id = R.drawable.ic_heart_outline),
                     contentDescription = null,
-                    tint = if (isFavorite) colorResource(R.color.favorite) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (isFavorite) PunkTheme.colors.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -780,93 +782,107 @@ internal fun Modifier.sharedElementIfNotPreview(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeersLoadingPreview() {
-    MaterialTheme {
-        BeersLoading()
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeersLoading()
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeersEmptyPreview() {
-    MaterialTheme {
-        BeersEmpty()
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeersEmpty()
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeersErrorPreview() {
-    MaterialTheme {
-        BeersError(
-            message = "Something went wrong",
-            onRetry = {}
-        )
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeersError(
+                message = "Something went wrong",
+                onRetry = {}
+            )
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun LoadingItemPreview() {
-    MaterialTheme {
-        LoadingItem()
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LoadingItem()
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun ErrorItemPreview() {
-    MaterialTheme {
-        ErrorItem(
-            error = Exception("Something went wrong"),
-            onClick = {}
-        )
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ErrorItem(
+                error = Exception("Something went wrong"),
+                onClick = {}
+            )
+        }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeerItemPreview() {
     SharedTransitionLayout {
         AnimatedVisibility(visible = true) {
-            MaterialTheme {
-                BeerItem(
-                    beer = BeerItemUiModel(
-                        id = 366,
-                        name = "Lost Lager",
-                        tagline = "Dry-Hopped Pilsner.",
-                        imageUrl = "https://punkapi.dev/api/v3/images/001.png",
-                        abv = 10.96,
-                        ibu = 1157.0,
-                        ebc = 800.0,
-                        firstBrewed = "DEC 2018",
-                        description = "A pilsner that combines the light, crisp and clean lager profile provided by Weihenstephan's house yeast, with the vibrant citrus and stonefruit aromas associated with new German hop Saphir.",
-                        foodPairing = listOf("Spicy thai curry", "Grilled steak", "Cheesecake"),
-                        isFavorite = true
-                    ),
-                    isFavorite = true,
-                    animatedVisibilityScope = this@AnimatedVisibility,
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    onFavoriteClick = {},
-                    onClick = {},
-                    onLongClick = {}
-                )
+            PunkTheme(dynamicColor = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    BeerItem(
+                        beer = BeerItemUiModel(
+                            id = 366,
+                            name = "Lost Lager",
+                            tagline = "Dry-Hopped Pilsner.",
+                            imageUrl = "https://punkapi.dev/api/v3/images/001.png",
+                            abv = 10.96,
+                            ibu = 1157.0,
+                            ebc = 800.0,
+                            firstBrewed = "DEC 2018",
+                            description = "A pilsner that combines the light, crisp and clean lager profile provided by Weihenstephan's house yeast, with the vibrant citrus and stonefruit aromas associated with new German hop Saphir.",
+                            foodPairing = listOf("Spicy thai curry", "Grilled steak", "Cheesecake"),
+                            isFavorite = true
+                        ),
+                        isFavorite = true,
+                        animatedVisibilityScope = this@AnimatedVisibility,
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        onFavoriteClick = {},
+                        onClick = {},
+                        onLongClick = {}
+                    )
+                }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeersSearchBarPreview() {
-    MaterialTheme {
-        BeersSearchBar(
-            query = TextFieldValue("My name is"),
-            onQueryChange = {},
-            onCloseClick = {},
-            focusRequester = remember { FocusRequester() }
-        )
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeersSearchBar(
+                query = TextFieldValue("My name is"),
+                onQueryChange = {},
+                onCloseClick = {},
+                focusRequester = remember { FocusRequester() }
+            )
+        }
     }
 }

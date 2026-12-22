@@ -20,13 +20,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.paging.compose.LazyPagingItems
 import io.github.alxiw.punkapp.presentation.R
 import io.github.alxiw.punkapp.presentation.beers.model.BeerItemUiModel
 import io.github.alxiw.punkapp.presentation.common.DialogSystemBarIcons
+import io.github.alxiw.punkapp.presentation.theme.PunkTheme
+import io.github.alxiw.punkapp.presentation.theme.ThemePreviews
 
 private val CardPadding = 24.dp
 private val DialogVerticalMargin = 48.dp
@@ -78,7 +79,7 @@ internal fun BeerPreviewCard(
             .fillMaxWidth(0.9f)
             .widthIn(max = 420.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.background,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp
     ) {
         Box {
@@ -172,24 +173,27 @@ internal fun PreviewSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun BeerPreviewCardPreview() {
-    MaterialTheme {
-        BeerPreviewCard(
-            beer = BeerItemUiModel(
-                id = 366,
-                name = "Lost Lager",
-                tagline = "Dry-Hopped Pilsner.",
-                imageUrl = "https://punkapi.dev/api/v3/images/366.png",
-                abv = 4.5,
-                ibu = 37.0,
-                ebc = 5.0,
-                firstBrewed = "DECEMBER 2018",
-                description = "A pilsner that combines the light, crisp and clean lager profile provided by Weihenstephan's house yeast, with the vibrant citrus and stonefruit aromas associated with new German hop Saphir. This lager is easy-going but has subtle depths; toast, hints of spice and a zesty lime marmalade character.",
-                foodPairing = listOf("Spicy thai curry", "Grilled steak", "Cheesecake"),
-                isFavorite = true
+    PunkTheme(dynamicColor = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BeerPreviewCard(
+                beer = BeerItemUiModel(
+                    id = 366,
+                    name = "Lost Lager",
+                    tagline = "Dry-Hopped Pilsner.",
+                    imageUrl = "https://punkapi.dev/api/v3/images/366.png",
+                    abv = 4.5,
+                    ibu = 37.0,
+                    ebc = 5.0,
+                    firstBrewed = "DECEMBER 2018",
+                    description = "A pilsner that combines the light, crisp and clean lager profile provided by Weihenstephan's house yeast, with the vibrant citrus and stonefruit aromas associated with new German hop Saphir. This lager is easy-going but has subtle depths; toast, hints of spice and a zesty lime marmalade character.",
+                    foodPairing = listOf("Spicy thai curry", "Grilled steak", "Cheesecake"),
+                    isFavorite = true
+                ),
+                modifier = Modifier.padding(16.dp)
             )
-        )
+        }
     }
 }
