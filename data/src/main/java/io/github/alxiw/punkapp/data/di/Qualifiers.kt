@@ -11,3 +11,8 @@ annotation class ApiHttpClient
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class ImageHttpClient
+
+/** True for debug builds of the app; gates diagnostic logging. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class IsDebug

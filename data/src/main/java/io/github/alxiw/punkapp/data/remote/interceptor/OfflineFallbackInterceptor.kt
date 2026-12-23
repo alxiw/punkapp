@@ -1,6 +1,7 @@
 package io.github.alxiw.punkapp.data.remote.interceptor
 
 import android.util.Log
+import io.github.alxiw.punkapp.data.di.IsDebug
 import io.github.alxiw.punkapp.data.remote.NetworkHandler
 import okhttp3.CacheControl
 import okhttp3.Interceptor
@@ -11,7 +12,8 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class OfflineFallbackInterceptor @Inject constructor(
-    private val networkHandler: NetworkHandler
+    private val networkHandler: NetworkHandler,
+    @param:IsDebug private val isDebug: Boolean,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -40,7 +42,9 @@ class OfflineFallbackInterceptor @Inject constructor(
         // with 200 after the endpoints moved). Stale data is better than an error screen.
         val stale = proceedCacheOnly(chain)
         if (stale != null) {
-            Log.d(TAG, "Serving stale cache for ${request.url} after HTTP $code")
+            if (isDebug) {
+                Log.d(TAG, "Serving stale cache for ${request.url} after HTTP $code")
+            }
             return stale
         }
 

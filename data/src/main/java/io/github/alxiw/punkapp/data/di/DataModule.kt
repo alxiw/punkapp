@@ -63,32 +63,42 @@ object DataModule {
         cache: Cache,
         offlineFallbackInterceptor: OfflineFallbackInterceptor,
         cacheControlInterceptor: CacheControlInterceptor,
+        @IsDebug isDebug: Boolean,
     ): OkHttpClient {
-        val logging = HttpLoggingInterceptor { message -> Log.d(API_LOG_TAG, message) }
-            .apply { level = HttpLoggingInterceptor.Level.BASIC }
-
         return OkHttpClient.Builder()
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .cache(cache)
-            .addInterceptor(logging)
+            .apply {
+                if (isDebug) {
+                    val logging = HttpLoggingInterceptor { message -> Log.d(API_LOG_TAG, message) }
+                        .apply { level = HttpLoggingInterceptor.Level.BASIC }
+                    addInterceptor(logging)
+                }
+            }
             .addInterceptor(offlineFallbackInterceptor)
             .addNetworkInterceptor(cacheControlInterceptor)
             .build()
     }
 
     // Coil caches images on its own disk, so this client needs neither the API cache policy
-    // nor the stale fallback - only transport settings and logging.
+    // nor the stale fallback - only transport settings and optional debug logging.
     @Provides
     @Singleton
     @ImageHttpClient
-    fun provideImageHttpClient(): OkHttpClient {
-        val logging = HttpLoggingInterceptor { message -> Log.d(IMAGE_LOG_TAG, message) }
-            .apply { level = HttpLoggingInterceptor.Level.BASIC }
+    fun provideImageHttpClient(
+        @IsDebug isDebug: Boolean,
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .addInterceptor(logging)
+            .apply {
+                if (isDebug) {
+                    val logging = HttpLoggingInterceptor { message -> Log.d(IMAGE_LOG_TAG, message) }
+                        .apply { level = HttpLoggingInterceptor.Level.BASIC }
+                    addInterceptor(logging)
+                }
+            }
             .build()
     }
 

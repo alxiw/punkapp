@@ -17,6 +17,30 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
+val versionTagRegex = Regex("""^v(\d+)\.(\d+)$""")
+val gitTagOutput = runCatching {
+    providers.exec {
+        commandLine("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*.[0-9]*")
+        isIgnoreExitValue = true
+    }.let { exec ->
+        if (exec.result.get().exitValue == 0) {
+            exec.standardOutput.asText.get().trim()
+        } else {
+            null
+        }
+    }
+}.getOrNull()
+
+val parsedVersion = gitTagOutput?.let { versionTagRegex.matchEntire(it) }?.let { match ->
+    val major = match.groupValues[1].toInt()
+    val minor = match.groupValues[2].toInt()
+    require(minor < 100) { "Minor version in tag '$gitTagOutput' must be less than 100" }
+    (major * 100 + minor) to "$major.$minor"
+} ?: (100 to "1.0")
+
+val appVersionCode = parsedVersion.first
+val appVersionName = parsedVersion.second
+
 configure<ApplicationExtension> {
     namespace = "io.github.alxiw.punkapp"
     compileSdk {
@@ -29,18 +53,16 @@ configure<ApplicationExtension> {
         applicationId = "io.github.alxiw.punkapp"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArgument(
-            "runnerBuilder",
+        testInstrumentationRunnerArguments["runnerBuilder"] =
             "de.mannodermaus.junit5.AndroidJUnit5Builder"
-        )
     }
 
     signingConfigs {
         create("release") {
-            storeFile = localProperties.getProperty("keystore_path")?.let { file(it) }
+            storeFile = localProperties.getProperty("keystore_path")?.let { rootProject.file(it) }
             storePassword = localProperties.getProperty("keystore_password")
             keyAlias = localProperties.getProperty("key_alias")
             keyPassword = localProperties.getProperty("key_password")
@@ -61,6 +83,7 @@ configure<ApplicationExtension> {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     
     compileOptions {

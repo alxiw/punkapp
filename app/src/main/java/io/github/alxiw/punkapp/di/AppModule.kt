@@ -11,7 +11,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.alxiw.punkapp.BuildConfig
 import io.github.alxiw.punkapp.data.di.ImageHttpClient
+import io.github.alxiw.punkapp.data.di.IsDebug
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toPath
 import javax.inject.Singleton
@@ -22,6 +24,10 @@ object AppModule {
 
     private const val CACHE_NAME = "punkapp_images_cache"
     private const val IMAGE_CACHE_SIZE = 120 * 1024 * 1024 // 120MB
+
+    @Provides
+    @IsDebug
+    fun provideIsDebug(): Boolean = BuildConfig.DEBUG
 
     @Provides
     @Singleton
@@ -44,7 +50,11 @@ object AppModule {
             }
             .memoryCachePolicy(CachePolicy.ENABLED)
             .diskCachePolicy(CachePolicy.ENABLED)
-            .logger(DebugLogger())
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    logger(DebugLogger())
+                }
+            }
             .build()
     }
 }
