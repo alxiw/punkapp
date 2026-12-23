@@ -14,4 +14,4 @@ build/
 # Captures and logs
 /captures
 .gitconfig
-
+release/

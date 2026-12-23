@@ -16,7 +16,8 @@ A mobile catalog of BrewDog beers built around the [PunkAPI](https://github.com/
 
 ## Overview
 
-<img src="img/sample.webp" alt="PunkApp overview" width="1000"/>
+<img src="img/sample-light.webp" alt="PunkApp overview" width="1000"/>
+<img src="img/sample-dark.webp" alt="PunkApp overview" width="1000"/>
 
 1. **Splash screen** — the app opens on the bottle logo while the catalog warms up.
 2. **Catalog** — the beer list with images, ABV/IBU/EBC values, brew dates, and favorite hearts.
