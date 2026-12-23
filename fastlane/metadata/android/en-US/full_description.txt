@@ -1,0 +1,14 @@
+<p>PunkApp is an unofficial catalog of BrewDog beers powered by PunkAPI, built with Clean Architecture and Jetpack Compose.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li><b>Catalog:</b> browse the beer lineup with infinite scrolling, EBC color markers, and quick favorite toggles.</li>
+<li><b>Combined filtering:</b> search by name, filter by ABV/IBU/EBC bounds, first-brewed date range, and food pairings, or switch to favorites-only mode — all filters work together.</li>
+<li><b>Favorites:</b> bookmark beers from the list or details screen; saved locally on your device.</li>
+<li><b>Quick preview:</b> long-press any beer to view its description and food pairings without leaving the catalog.</li>
+<li><b>Full recipe details:</b> brewing parameters, mash and fermentation methods, malt, hops, yeast, brewer's tips, and contributor.</li>
+<li><b>Offline support:</b> disk-cached API responses and images keep previously loaded content available without a connection.</li>
+<li><b>Modern UI:</b> Material 3 light and dark themes with dynamic colors on Android 12+, edge-to-edge layout, and shared element transitions.</li>
+</ul>
+
+<p>No ads, no analytics, and no tracking. Open source under the MIT license.</p>

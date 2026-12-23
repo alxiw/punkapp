@@ -41,6 +41,10 @@ val parsedVersion = gitTagOutput?.let { versionTagRegex.matchEntire(it) }?.let {
 val appVersionCode = parsedVersion.first
 val appVersionName = parsedVersion.second
 
+base {
+    archivesName.set("punkapp-$appVersionName")
+}
+
 configure<ApplicationExtension> {
     namespace = "io.github.alxiw.punkapp"
     compileSdk {
@@ -60,12 +64,29 @@ configure<ApplicationExtension> {
             "de.mannodermaus.junit5.AndroidJUnit5Builder"
     }
 
+    val keystorePath = System.getenv("KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("keystore_path")?.takeIf { it.isNotBlank() }
+    val keystorePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("keystore_password")?.takeIf { it.isNotBlank() }
+    val releaseKeyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("key_alias")?.takeIf { it.isNotBlank() }
+    val releaseKeyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("key_password")?.takeIf { it.isNotBlank() }
+    val releaseKeystoreFile = keystorePath?.let { rootProject.file(it) }
+    val hasReleaseSigning = releaseKeystoreFile != null &&
+        releaseKeystoreFile.exists() &&
+        keystorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
     signingConfigs {
-        create("release") {
-            storeFile = localProperties.getProperty("keystore_path")?.let { rootProject.file(it) }
-            storePassword = localProperties.getProperty("keystore_password")
-            keyAlias = localProperties.getProperty("key_alias")
-            keyPassword = localProperties.getProperty("key_password")
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = keystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -77,8 +98,15 @@ configure<ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildFeatures {

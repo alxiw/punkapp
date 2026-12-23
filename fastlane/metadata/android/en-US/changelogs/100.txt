@@ -1,0 +1,8 @@
+Initial release of PunkApp:
+- Beer catalog with infinite scrolling and EBC color indicators
+- Combined filtering by name, ABV, IBU, EBC, first-brewed dates, food pairings, and favorites
+- Local favorites persistence with DataStore
+- Long-press quick preview dialog
+- Full recipe details with brewing method, ingredients, and brewer's tips
+- Offline-capable HTTP and image caching
+- Material 3 light/dark themes, dynamic color (Android 12+), and shared element transitions

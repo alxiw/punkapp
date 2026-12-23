@@ -1,0 +1,1 @@
+Unofficial BrewDog beer catalog with recipes, filters, and offline cache
