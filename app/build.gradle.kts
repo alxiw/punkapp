@@ -19,7 +19,11 @@ if (localPropertiesFile.exists()) {
 
 configure<ApplicationExtension> {
     namespace = "io.github.alxiw.punkapp"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.alxiw.punkapp"
@@ -76,7 +80,6 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":presentation"))
@@ -96,12 +99,10 @@ dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
     implementation(libs.compose.ui)
-    implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
     debugImplementation(libs.compose.ui.tooling)
 
     // Test
@@ -114,5 +115,4 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidjunit.test.core)
     androidTestRuntimeOnly(libs.androidjunit.test.runner)
-    androidTestImplementation(libs.androidx.test.espresso)
 }

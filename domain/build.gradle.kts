@@ -3,13 +3,15 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.google.ksp)
-    alias(libs.plugins.dagger.hilt.android)
 }
 
 configure<LibraryExtension> {
     namespace = "io.github.alxiw.punkapp.domain"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -37,8 +39,7 @@ kotlin {
 dependencies {
 
     // DI
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
+    implementation(libs.javax.inject)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)

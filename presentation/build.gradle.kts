@@ -11,7 +11,11 @@ plugins {
 
 configure<LibraryExtension> {
     namespace = "io.github.alxiw.punkapp.presentation"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -54,19 +58,13 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    // UI
-    implementation(libs.material)
-
     // Coroutines
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
 
     // Paging
-    implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
 
     // Images
-    implementation(libs.coil)
     implementation(libs.coil.compose)
 
     // Compose
@@ -78,8 +76,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     debugImplementation(libs.compose.ui.tooling)
 
     // Test

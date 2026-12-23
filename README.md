@@ -72,16 +72,16 @@ The project follows **Clean Architecture** across four Gradle modules. Dependenc
 
 * Android Studio (a version that supports the required AGP)
 * JDK 17 or newer
-* [Android Gradle Plugin](https://developer.android.com/build/releases/about-agp) 9.5.1
-* [Gradle](https://github.com/gradle/gradle) 9.9.0 (via `./gradlew`)
-* `minSdk` 26, `compileSdk` 37, `targetSdk` 37
+* [Android Gradle Plugin](https://developer.android.com/build/releases/about-agp) 9.5.3
+* [Gradle](https://github.com/gradle/gradle) 9.9.4 (via `./gradlew`)
+* `minSdk` 26, `compileSdk` 37.2, `targetSdk` 37
 
 ## Dependencies
 
-* [Kotlin](https://github.com/JetBrains/kotlin) 2.4.21 with [KSP](https://github.com/google/ksp) 2.3.9
-* [Jetpack Compose](https://developer.android.com/jetpack/compose) (BOM) 2026.09.00 with Material 3 and Material Icons Extended
+* [Kotlin](https://github.com/JetBrains/kotlin) 2.4.21 with [KSP](https://github.com/google/ksp) 2.3.16
+* [Jetpack Compose](https://developer.android.com/jetpack/compose) (BOM) 2026.12.00 with Material 3 and Material Icons Extended
 * [Navigation](https://developer.android.com/guide/navigation) 2.10.2
-* [Hilt](https://github.com/google/dagger) 2.60.1
+* [Hilt](https://github.com/google/dagger) 2.61
 * [Coroutines](https://github.com/Kotlin/kotlinx.coroutines) 1.11.0
 * [Paging](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) 3.5.3
 * [Retrofit](https://github.com/square/retrofit) 3.0.0 and OkHttp 5.5.1 with the logging interceptor
@@ -93,11 +93,11 @@ Full list of versions: [`gradle/libs.versions.toml`](gradle/libs.versions.toml)
 
 ## Testing
 
-* [JUnit](https://junit.org/junit5/) 6.1.3 (Jupiter)
-* [Android JUnit 5](https://github.com/mannodermaus/android-junit5) 2.0.2 for instrumented tests
-* AndroidX Test (runner) and Espresso
+* [JUnit](https://junit.org/junit5/) 6.1.3 (Jupiter) for unit tests, 5.14.4 for instrumented tests
+* [Android JUnit](https://github.com/mannodermaus/android-junit-framework) 2.0.2 for instrumented tests
+* AndroidX Test (runner)
 
-Unit tests cover the presentation formatting helpers (`DateFormatter`, `EbcColor`, `ValueUnit`, statistic values) and UI-model defaults.
+Unit tests cover the data response parsing (`toTwistList`), presentation formatting helpers (`DateFormatter`, `EbcColor`, `ValueUnit`, statistic values), `BottleGlowTransformation`, and UI-model defaults.
 
 Run unit tests:
 

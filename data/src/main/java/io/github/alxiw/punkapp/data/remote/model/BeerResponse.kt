@@ -10,6 +10,7 @@ import io.github.alxiw.punkapp.domain.model.MashTemp
 import io.github.alxiw.punkapp.domain.model.Method
 import io.github.alxiw.punkapp.domain.model.Volume
 import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
 import io.github.alxiw.punkapp.domain.model.Amount
 import io.github.alxiw.punkapp.domain.model.Duration
 import io.github.alxiw.punkapp.domain.model.Temp
@@ -27,6 +28,7 @@ internal fun String?.toTwistList(): List<String> {
         .filter { it.isNotEmpty() }
 }
 
+@JsonClass(generateAdapter = true)
 internal data class BeerResponse(
     val id: Int,
     val name: String,
@@ -53,6 +55,7 @@ internal data class BeerResponse(
 
 // volume
 
+@JsonClass(generateAdapter = true)
 internal data class VolumeResponse(
     val value: Int,
     val unit: String // litres
@@ -60,21 +63,25 @@ internal data class VolumeResponse(
 
 // method
 
+@JsonClass(generateAdapter = true)
 internal data class MethodResponse(
     @Json(name = "mash_temp") val mashTemp: List<MashTempResponse>, // not empty
     val fermentation: FermentationResponse,
     val twist: String?
 )
 
+@JsonClass(generateAdapter = true)
 internal data class MashTempResponse(
     val temp: TempResponse,
     val duration: Int?
 )
 
+@JsonClass(generateAdapter = true)
 internal data class FermentationResponse(
     val temp: TempResponse
 )
 
+@JsonClass(generateAdapter = true)
 internal data class TempResponse(
     val value: Double?,
     val unit: String // "celsius"
@@ -82,17 +89,20 @@ internal data class TempResponse(
 
 // ingredients
 
+@JsonClass(generateAdapter = true)
 internal data class IngredientsResponse(
     val malt: List<MaltResponse>, // might be empty (1 case)
     val hops: List<HopResponse>, // might be empty (1 case)
     val yeast: String? // might be null (1 case)
 )
 
+@JsonClass(generateAdapter = true)
 internal data class MaltResponse(
     val name: String,
     val amount: AmountResponse
 )
 
+@JsonClass(generateAdapter = true)
 internal data class HopResponse(
     val name: String,
     val amount: AmountResponse,
@@ -100,6 +110,7 @@ internal data class HopResponse(
     val attribute: String?
 )
 
+@JsonClass(generateAdapter = true)
 internal data class AmountResponse(
     val value: Double,
     val unit: String // "kilograms" or "grams"

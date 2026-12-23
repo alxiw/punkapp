@@ -10,7 +10,11 @@ plugins {
 
 configure<LibraryExtension> {
     namespace = "io.github.alxiw.punkapp.data"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -60,7 +64,7 @@ dependencies {
     implementation(libs.retrofit.converter.moshi)
 
     // Json
-    implementation(libs.moshi.kotlin)
+    implementation(libs.moshi)
     ksp(libs.moshi.kotlin.codegen)
 
     // DB

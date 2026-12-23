@@ -12,7 +12,6 @@ import io.github.alxiw.punkapp.data.remote.interceptor.CacheControlInterceptor
 import io.github.alxiw.punkapp.data.remote.interceptor.OfflineFallbackInterceptor
 import io.github.alxiw.punkapp.data.remote.util.CacheUtil
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -54,9 +53,7 @@ object DataModule {
     @Provides
     @Singleton
     internal fun provideMoshi(): Moshi {
-        return Moshi.Builder()
-            .add(KotlinJsonAdapterFactory())
-            .build()
+        return Moshi.Builder().build()
     }
 
     @Provides
